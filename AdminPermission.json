@@ -1,0 +1,55 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "ExplicitS3DataPlaneAccess",
+            "Effect": "Allow",
+            "Action": [
+                "s3:ListBucket",
+                "s3:GetObject",
+                "s3:PutObject",
+                "s3:DeleteObject"
+            ],
+            "Resource": [
+                "arn:aws:s3:::statebucketrootaudit",
+                "arn:aws:s3:::statebucketrootaudit/*"
+            ]
+        },
+        {
+            "Sid": "ForceBoundaryAndPathOnUserCreation",
+            "Effect": "Allow",
+            "Action": [
+                "iam:CreateUser",
+                "iam:PutUserPermissionsBoundary",
+                "iam:AttachUserPolicy",
+                "iam:DetachUserPolicy"
+            ],
+            "Resource": "arn:aws:iam::847471067726:user/delegated-users-*",
+            "Condition": {
+                "StringEquals": {
+                    "iam:PermissionsBoundary": "arn:aws:iam::847471067726:policy/UserPermissionsBoundary"
+                }
+            }
+        },
+        {
+            "Sid": "AllowIAMReadAndLifecycle",
+            "Effect": "Allow",
+            "Action": [
+                "iam:GetUser",
+                "iam:UpdateUser",
+                "iam:DeleteUser",
+                "iam:ListUsers",
+                "iam:ListPolicies"
+            ],
+            "Resource": "*"
+        },
+        {
+            "Sid": "PreventBoundaryRemoval",
+            "Effect": "Deny",
+            "Action": [
+                "iam:DeleteUserPermissionsBoundary"
+            ],
+            "Resource": "arn:aws:iam::847471067726:user/delegated-users-*"
+        }
+    ]
+}
